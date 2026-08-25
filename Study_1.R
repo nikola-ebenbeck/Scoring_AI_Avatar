@@ -641,10 +641,24 @@ andersentest.pers(pers_both_A, split = "median")
 andersentest.pers(pers_both_B, split = "median") # ***
 andersentest.pers(pers_both_C, split = "median") # *** 
 
-# 7. Person-Item-Maps ----------------------------------------------------------
+# 7. Save Data -----------------------------------------------------------------
 
-## 7.1 Case Derek
+write.csv(data_both_2C, "Data/data_both_2C.csv")
+write.csv(data_both_3C, "Data/data_both_3C.csv")
+write.csv(data_both_5C, "Data/data_both_5C.csv")
 
-## 7.2 Case Janina
+write.csv(data_derek_2C, "Data/data_derek_2C.csv")
+write.csv(data_derek_3C, "Data/data_derek_3C.csv")
+write.csv(data_derek_5C, "Data/data_derek_5C.csv")
 
-## 7.3 Both Cases
+write.csv(data_janina_2C, "Data/data_janina_2C.csv")
+write.csv(data_janina_3C, "Data/data_janina_3C.csv")
+write.csv(data_janina_5C, "Data/data_janina_5C.csv")
+
+# 8. Threshold-Maps ------------------------------------------------------------
+
+## 8.1 Case Derek
+
+## 8.2 Case Janina
+
+## 8.3 Both Cases
