@@ -30,10 +30,11 @@ head(data_raw_B)
 data_raw <- bind_rows(data_raw_A, data_raw_B)
 
 ## 4.1 Case Derek ----  
+
 data_derek <- data_raw %>% 
   select(SERIAL, QUESTNNR, starts_with("AV")) %>%
   filter(QUESTNNR != "main") %>%
-  mutate(across(starts_with("AV"), ~ na_if(.x, -9))) %>%
+  mutate(across(starts_with("AV"), ~ replace(.x, .x %in% c(-9, -1), NA))) %>%
   filter(!if_all(starts_with("AV"), is.na)) %>%
   # Combine Randomisierung (A/B) in row names for later GRM
   unite("ID", SERIAL, QUESTNNR, sep = "_", remove = TRUE) %>%
@@ -42,424 +43,111 @@ data_derek <- data_raw %>%
 data_derek_5 <- data_derek %>%
   # Rekodierung mit Erwartung
   mutate(
-    # AV06
-    AV06_01 = recode(AV06_01, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 1, `3` = 2, `4` = 3, `5` = 4),
-    AV06_02 = recode(AV06_02, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 1, `3` = 2, `4` = 3, `5` = 4),
-    AV06_03 = recode(AV06_03, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 1, `3` = 2, `4` = 3, `5` = 4),
-    AV06_04 = recode(AV06_04, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 1, `3` = 2, `4` = 3, `5` = 4),
-    AV06_05 = recode(AV06_05, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 1, `3` = 2, `4` = 1, `5` = 0),
-    AV06_06 = recode(AV06_06, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 1, `3` = 2, `4` = 1, `5` = 0),
-    AV06_07 = recode(AV06_07, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 4, `2` = 3, `3` = 2, `4` = 1, `5` = 0),
-    AV06_08 = recode(AV06_08, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 4, `2` = 3, `3` = 2, `4` = 1, `5` = 0),
-    
-    # AV07
-    AV07_01 = recode(AV07_01, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 1, `3` = 2, `4` = 3, `5` = 4),
-    AV07_02 = recode(AV07_02, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 1, `3` = 2, `4` = 3, `5` = 4),
-    AV07_03 = recode(AV07_03, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 1, `3` = 2, `4` = 3, `5` = 4),
-    AV07_05 = recode(AV07_05, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 1, `3` = 2, `4` = 1, `5` = 0),
-    AV07_06 = recode(AV07_06, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 1, `3` = 2, `4` = 1, `5` = 0),
-    AV07_07 = recode(AV07_07, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 1, `3` = 2, `4` = 1, `5` = 0),
-    AV07_08 = recode(AV07_08, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 4, `2` = 3, `3` = 2, `4` = 1, `5` = 0),
-    AV07_09 = recode(AV07_09, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 4, `2` = 3, `3` = 2, `4` = 1, `5` = 0),
-    AV07_10 = recode(AV07_10, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 4, `2` = 3, `3` = 2, `4` = 1, `5` = 0),
-    AV07_11 = recode(AV07_11, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 4, `2` = 3, `3` = 2, `4` = 1, `5` = 0),
-    AV07_12 = recode(AV07_12, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 4, `2` = 3, `3` = 2, `4` = 1, `5` = 0),
-    
-    # AV08
-    AV08_03 = recode(AV08_03, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 1, `3` = 2, `4` = 3, `5` = 4),
-    AV08_04 = recode(AV08_04, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 1, `3` = 2, `4` = 3, `5` = 4),
-    AV08_05 = recode(AV08_05, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 1, `3` = 2, `4` = 3, `5` = 4),
-    AV08_06 = recode(AV08_06, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 1, `3` = 2, `4` = 1, `5` = 0),
-    AV08_07 = recode(AV08_07, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 1, `3` = 2, `4` = 1, `5` = 0),
-    AV08_08 = recode(AV08_08, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 1, `3` = 2, `4` = 1, `5` = 0),
-    AV08_09 = recode(AV08_09, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 4, `2` = 3, `3` = 2, `4` = 1, `5` = 0),
-    AV08_10 = recode(AV08_10, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 4, `2` = 3, `3` = 2, `4` = 1, `5` = 0),
-    AV08_11 = recode(AV08_11, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 4, `2` = 3, `3` = 2, `4` = 1, `5` = 0),
-    AV08_12 = recode(AV08_12, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 4, `2` = 3, `3` = 2, `4` = 1, `5` = 0))
+    # Erwartung 5
+    across(c(AV06_01:AV06_03, AV07_01:AV07_03, AV08_03:AV08_05),
+           ~ recode(.x, `1` = 0, `2` = 1, `3` = 2, `4` = 3, `5` = 4)),
+    # Erwartung 3
+    across(c(AV06_04, AV07_05:AV07_08, AV08_06:AV08_08),
+           ~ recode(.x, `1` = 0, `2` = 1, `3` = 2, `4` = 1, `5` = 0)),
+    # Erwartung 1
+    across(c(AV06_05:AV06_08, AV07_09:AV07_12, AV08_09:AV08_12),
+           ~ recode(.x, `1` = 4, `2` = 3, `3` = 2, `4` = 1, `5` = 0)))
 
-data_derek_3 <- data_derek %>%
-  # Rekodierung mit Erwartung
-  mutate(
-    # AV06
-    AV06_01 = recode(AV06_01, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 1, `4` = 1, `5` = 2),
-    AV06_02 = recode(AV06_02, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 1, `4` = 1, `5` = 2),
-    AV06_03 = recode(AV06_03, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 1, `4` = 1, `5` = 2),
-    AV06_04 = recode(AV06_04, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 1, `4` = 1, `5` = 2),
-    AV06_05 = recode(AV06_05, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 1, `3` = 2, `4` = 1, `5` = 0),
-    AV06_06 = recode(AV06_06, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 1, `3` = 2, `4` = 1, `5` = 0),
-    AV06_07 = recode(AV06_07, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 2, `2` = 1, `3` = 1, `4` = 0, `5` = 0),
-    AV06_08 = recode(AV06_08, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 2, `2` = 1, `3` = 1, `4` = 0, `5` = 0),
-    
-    # AV07 
-    AV07_01 = recode(AV07_01, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 1, `4` = 1, `5` = 2),
-    AV07_02 = recode(AV07_02, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 1, `4` = 1, `5` = 2),
-    AV07_03 = recode(AV07_03, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 1, `4` = 1, `5` = 2),
-    AV07_05 = recode(AV07_05, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 1, `3` = 2, `4` = 1, `5` = 0),
-    AV07_06 = recode(AV07_06, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 1, `3` = 2, `4` = 1, `5` = 0),
-    AV07_07 = recode(AV07_07, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 1, `3` = 2, `4` = 1, `5` = 0),
-    AV07_08 = recode(AV07_08, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 2, `2` = 1, `3` = 1, `4` = 0, `5` = 0),
-    AV07_09 = recode(AV07_09, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 2, `2` = 1, `3` = 1, `4` = 0, `5` = 0),
-    AV07_10 = recode(AV07_10, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 2, `2` = 1, `3` = 1, `4` = 0, `5` = 0),
-    AV07_11 = recode(AV07_11, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 2, `2` = 1, `3` = 1, `4` = 0, `5` = 0),
-    AV07_12 = recode(AV07_12, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 2, `2` = 1, `3` = 1, `4` = 0, `5` = 0),
-    
-    # AV08 
-    AV08_03 = recode(AV08_03, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 1, `4` = 1, `5` = 2),
-    AV08_04 = recode(AV08_04, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 1, `4` = 1, `5` = 2),
-    AV08_05 = recode(AV08_05, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 1, `4` = 1, `5` = 2),
-    AV08_06 = recode(AV08_06, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 1, `3` = 2, `4` = 1, `5` = 0),
-    AV08_07 = recode(AV08_07, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 1, `3` = 2, `4` = 1, `5` = 0),
-    AV08_08 = recode(AV08_08, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 1, `3` = 2, `4` = 1, `5` = 0),
-    AV08_09 = recode(AV08_09, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 2, `2` = 1, `3` = 1, `4` = 0, `5` = 0),
-    AV08_10 = recode(AV08_10, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 2, `2` = 1, `3` = 1, `4` = 0, `5` = 0),
-    AV08_11 = recode(AV08_11, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 2, `2` = 1, `3` = 1, `4` = 0, `5` = 0),
-    AV08_12 = recode(AV08_12, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 2, `2` = 1, `3` = 1, `4` = 0, `5` = 0)) 
-  
+data_derek_3 <- data_derek_5 %>%
+  # Zusammenfassung der 5 Kategorien zu 3 Kategorien
+  # Items mit mittlerer Erwartung besitzen bereits 3 Kategorien
+  mutate(across(-c(AV06_04, AV07_05:AV07_08, AV08_06:AV08_08),
+                ~ recode(.x, `0` = 0, `1` = 0, `2` = 1, `3` = 1, `4` = 2)))
 
-data_derek_2 <- data_derek %>%
-  # Rekodierung mit Erwartung
-  mutate(
-    # AV06
-    AV06_01 = recode(AV06_01, `-1` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 0, `4` = 0, `5` = 1),
-    AV06_02 = recode(AV06_02, `-1` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 0, `4` = 0, `5` = 1),
-    AV06_03 = recode(AV06_03, `-1` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 0, `4` = 0, `5` = 1),
-    AV06_04 = recode(AV06_04, `-1` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 0, `4` = 0, `5` = 1),
-    AV06_05 = recode(AV06_05, `-1` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 1, `4` = 0, `5` = 0),
-    AV06_06 = recode(AV06_06, `-1` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 1, `4` = 0, `5` = 0),
-    AV06_07 = recode(AV06_07, `-1` = NA_real_,
-                     `1` = 1, `2` = 0, `3` = 0, `4` = 0, `5` = 0),
-    AV06_08 = recode(AV06_08, `-1` = NA_real_,
-                     `1` = 1, `2` = 0, `3` = 0, `4` = 0, `5` = 0),
-    
-    # AV07 
-    AV07_01 = recode(AV07_01, `-1` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 0, `4` = 0, `5` = 1),
-    AV07_02 = recode(AV07_02, `-1` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 0, `4` = 0, `5` = 1),
-    AV07_03 = recode(AV07_03, `-1` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 0, `4` = 0, `5` = 1),
-    AV07_05 = recode(AV07_05, `-1` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 1, `4` = 0, `5` = 0),
-    AV07_06 = recode(AV07_06, `-1` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 1, `4` = 0, `5` = 0),
-    AV07_07 = recode(AV07_07, `-1` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 1, `4` = 0, `5` = 0),
-    AV07_08 = recode(AV07_08, `-1` = NA_real_,
-                     `1` = 1, `2` = 0, `3` = 0, `4` = 0, `5` = 0),
-    AV07_09 = recode(AV07_09, `-1` = NA_real_,
-                     `1` = 1, `2` = 0, `3` = 0, `4` = 0, `5` = 0),
-    AV07_10 = recode(AV07_10, `-1` = NA_real_,
-                     `1` = 1, `2` = 0, `3` = 0, `4` = 0, `5` = 0),
-    AV07_11 = recode(AV07_11, `-1` = NA_real_,
-                     `1` = 1, `2` = 0, `3` = 0, `4` = 0, `5` = 0),
-    AV07_12 = recode(AV07_12, `-1` = NA_real_,
-                     `1` = 1, `2` = 0, `3` = 0, `4` = 0, `5` = 0),
-    
-    # AV08 
-    AV08_03 = recode(AV08_03, `-1` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 0, `4` = 0, `5` = 1),
-    AV08_04 = recode(AV08_04, `-1` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 0, `4` = 0, `5` = 1),
-    AV08_05 = recode(AV08_05, `-1` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 0, `4` = 0, `5` = 1),
-    AV08_06 = recode(AV08_06, `-1` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 1, `4` = 0, `5` = 0),
-    AV08_07 = recode(AV08_07, `-1` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 1, `4` = 0, `5` = 0),
-    AV08_08 = recode(AV08_08, `-1` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 1, `4` = 0, `5` = 0),
-    AV08_09 = recode(AV08_09, `-1` = NA_real_,
-                     `1` = 1, `2` = 0, `3` = 0, `4` = 0, `5` = 0),
-    AV08_10 = recode(AV08_10, `-1` = NA_real_,
-                     `1` = 1, `2` = 0, `3` = 0, `4` = 0, `5` = 0),
-    AV08_11 = recode(AV08_11, `-1` = NA_real_,
-                     `1` = 1, `2` = 0, `3` = 0, `4` = 0, `5` = 0),
-    AV08_12 = recode(AV08_12, `-1` = NA_real_,
-                     `1` = 1, `2` = 0, `3` = 0, `4` = 0, `5` = 0))
+data_derek_2 <- data_derek_3 %>%
+  # Erwartete Antwort = 1, alle anderen Antworten = 0
+  mutate(across(everything(), ~ recode(.x, `0` = 0, `1` = 0, `2` = 1)))
 
 ## 4.2 Case Janina ----  
 
 data_janina <- data_raw %>% 
-  select(SERIAL, QUESTNNR, starts_with("LS")) %>%
+  select(SERIAL, QUESTNNR, starts_with("LS"), -LS43_11) %>%
   filter(QUESTNNR != "main") %>%
-  mutate(across(starts_with("LS"), ~ na_if(.x, -9))) %>%
+  mutate(across(starts_with("LS"), ~ replace(.x, .x %in% c(-9, -1), NA))) %>%
   filter(!if_all(starts_with("LS"), is.na)) %>%
   # Combine Randomisierung (A/B) in row names for later GRM
   unite("ID", SERIAL, QUESTNNR, sep = "_", remove = TRUE) %>%
   column_to_rownames(var = "ID")
 
 data_janina_5 <- data_janina %>%
-  # Rekodierung mit Erwartung
   mutate(
-    # LS41
-    LS41_01 = recode(LS41_01, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 1, `3` = 2, `4` = 3, `5` = 4),
-    LS41_02 = recode(LS41_02, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 1, `3` = 2, `4` = 3, `5` = 4),
-    LS41_03 = recode(LS41_03, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 1, `3` = 2, `4` = 3, `5` = 4),
-    LS41_04 = recode(LS41_04, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 1, `3` = 2, `4` = 1, `5` = 0),
-    LS41_05 = recode(LS41_05, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 4, `2` = 3, `3` = 2, `4` = 1, `5` = 0),
-    LS41_06 = recode(LS41_06, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 4, `2` = 3, `3` = 2, `4` = 1, `5` = 0),
-    LS41_07 = recode(LS41_07, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 4, `2` = 3, `3` = 2, `4` = 1, `5` = 0),
-    LS41_08 = recode(LS41_08, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 4, `2` = 3, `3` = 2, `4` = 1, `5` = 0),
-    
-    # LS42
-    LS42_03 = recode(LS42_03, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 1, `3` = 2, `4` = 3, `5` = 4),
-    LS42_04 = recode(LS42_04, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 1, `3` = 2, `4` = 3, `5` = 4),
-    LS42_05 = recode(LS42_05, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 1, `3` = 2, `4` = 3, `5` = 4),
-    LS42_06 = recode(LS42_06, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 1, `3` = 2, `4` = 1, `5` = 0),
-    LS42_07 = recode(LS42_07, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 1, `3` = 2, `4` = 1, `5` = 0),
-    LS42_08 = recode(LS42_08, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 1, `3` = 2, `4` = 1, `5` = 0),
-    LS42_09 = recode(LS42_09, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 4, `2` = 3, `3` = 2, `4` = 1, `5` = 0),
-    LS42_10 = recode(LS42_10, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 4, `2` = 3, `3` = 2, `4` = 1, `5` = 0),
-    LS42_11 = recode(LS42_11, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 4, `2` = 3, `3` = 2, `4` = 1, `5` = 0),
-    LS42_12 = recode(LS42_12, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 4, `2` = 3, `3` = 2, `4` = 1, `5` = 0),
-    
-    # LS43
-    LS43_01 = recode(LS43_01, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 1, `3` = 2, `4` = 3, `5` = 4),
-    LS43_02 = recode(LS43_02, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 1, `3` = 2, `4` = 3, `5` = 4),
-    LS43_03 = recode(LS43_03, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 1, `3` = 2, `4` = 3, `5` = 4),
-    LS43_04 = recode(LS43_04, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 1, `3` = 2, `4` = 1, `5` = 0),
-    LS43_05 = recode(LS43_05, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 1, `3` = 2, `4` = 1, `5` = 0),
-    LS43_06 = recode(LS43_06, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 1, `3` = 2, `4` = 1, `5` = 0),
-    LS43_07 = recode(LS43_07, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 0, `2` = 1, `3` = 2, `4` = 1, `5` = 0),
-    LS43_08 = recode(LS43_08, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 4, `2` = 3, `3` = 2, `4` = 1, `5` = 0),
-    LS43_09 = recode(LS43_09, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 4, `2` = 3, `3` = 2, `4` = 1, `5` = 0),
-    LS43_10 = recode(LS43_10, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 4, `2` = 3, `3` = 2, `4` = 1, `5` = 0),
-    LS43_11 = recode(LS43_11, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 4, `2` = 3, `3` = 2, `4` = 1, `5` = 0),
-    LS43_12 = recode(LS43_12, `-1` = NA_real_, `-9` = NA_real_,
-                     `1` = 4, `2` = 3, `3` = 2, `4` = 1, `5` = 0))
+    # Erwartung 5
+    across(c(LS41_01:LS41_03, LS42_03:LS42_05, LS43_01:LS43_03),
+           ~ recode(.x, `1` = 0, `2` = 1, `3` = 2, `4` = 3, `5` = 4)),
+    # Erwartung 3
+    across(c(LS41_04, LS42_06:LS42_08, LS43_04:LS43_07),
+           ~ recode(.x, `1` = 0, `2` = 1, `3` = 2, `4` = 1, `5` = 0)),
+    # Erwartung 1
+    across(c(LS41_05:LS41_08, LS42_09:LS42_12, LS43_08:LS43_12),
+           ~ recode(.x, `1` = 4, `2` = 3, `3` = 2, `4` = 1, `5` = 0)))
 
-data_janina_3 <- data_janina %>%
-  # Rekodierung mit Erwartung
-  mutate(
-    # LS41 
-    LS41_01 = recode(LS41_01, `-1` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 1, `4` = 1, `5` = 2),
-    LS41_02 = recode(LS41_02, `-1` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 1, `4` = 1, `5` = 2),
-    LS41_03 = recode(LS41_03, `-1` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 1, `4` = 1, `5` = 2),
-    LS41_04 = recode(LS41_04, `-1` = NA_real_,
-                     `1` = 0, `2` = 1, `3` = 2, `4` = 1, `5` = 0),
-    LS41_05 = recode(LS41_05, `-1` = NA_real_,
-                     `1` = 2, `2` = 1, `3` = 1, `4` = 0, `5` = 0),
-    LS41_06 = recode(LS41_06, `-1` = NA_real_,
-                     `1` = 2, `2` = 1, `3` = 1, `4` = 0, `5` = 0),
-    LS41_07 = recode(LS41_07, `-1` = NA_real_,
-                     `1` = 2, `2` = 1, `3` = 1, `4` = 0, `5` = 0),
-    LS41_08 = recode(LS41_08, `-1` = NA_real_,
-                     `1` = 2, `2` = 1, `3` = 1, `4` = 0, `5` = 0),
-    
-    # LS42 
-    LS42_03 = recode(LS42_03, `-1` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 1, `4` = 1, `5` = 2),
-    LS42_04 = recode(LS42_04, `-1` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 1, `4` = 1, `5` = 2),
-    LS42_05 = recode(LS42_05, `-1` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 1, `4` = 1, `5` = 2),
-    LS42_06 = recode(LS42_06, `-1` = NA_real_,
-                     `1` = 0, `2` = 1, `3` = 2, `4` = 1, `5` = 0),
-    LS42_07 = recode(LS42_07, `-1` = NA_real_,
-                     `1` = 0, `2` = 1, `3` = 2, `4` = 1, `5` = 0),
-    LS42_08 = recode(LS42_08, `-1` = NA_real_,
-                     `1` = 0, `2` = 1, `3` = 2, `4` = 1, `5` = 0),
-    LS42_09 = recode(LS42_09, `-1` = NA_real_,
-                     `1` = 2, `2` = 1, `3` = 1, `4` = 0, `5` = 0),
-    LS42_10 = recode(LS42_10, `-1` = NA_real_,
-                     `1` = 2, `2` = 1, `3` = 1, `4` = 0, `5` = 0),
-    LS42_11 = recode(LS42_11, `-1` = NA_real_,
-                     `1` = 2, `2` = 1, `3` = 1, `4` = 0, `5` = 0),
-    LS42_12 = recode(LS42_12, `-1` = NA_real_,
-                     `1` = 2, `2` = 1, `3` = 1, `4` = 0, `5` = 0),
-    
-    # LS43 
-    LS43_01 = recode(LS43_01, `-1` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 1, `4` = 1, `5` = 2),
-    LS43_02 = recode(LS43_02, `-1` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 1, `4` = 1, `5` = 2),
-    LS43_03 = recode(LS43_03, `-1` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 1, `4` = 1, `5` = 2),
-    LS43_04 = recode(LS43_04, `-1` = NA_real_,
-                     `1` = 0, `2` = 1, `3` = 2, `4` = 1, `5` = 0),
-    LS43_05 = recode(LS43_05, `-1` = NA_real_,
-                     `1` = 0, `2` = 1, `3` = 2, `4` = 1, `5` = 0),
-    LS43_06 = recode(LS43_06, `-1` = NA_real_,
-                     `1` = 0, `2` = 1, `3` = 2, `4` = 1, `5` = 0),
-    LS43_07 = recode(LS43_07, `-1` = NA_real_,
-                     `1` = 0, `2` = 1, `3` = 2, `4` = 1, `5` = 0),
-    LS43_08 = recode(LS43_08, `-1` = NA_real_,
-                     `1` = 2, `2` = 1, `3` = 1, `4` = 0, `5` = 0),
-    LS43_09 = recode(LS43_09, `-1` = NA_real_,
-                     `1` = 2, `2` = 1, `3` = 1, `4` = 0, `5` = 0),
-    LS43_10 = recode(LS43_10, `-1` = NA_real_,
-                     `1` = 2, `2` = 1, `3` = 1, `4` = 0, `5` = 0),
-    LS43_11 = recode(LS43_11, `-1` = NA_real_,
-                     `1` = 2, `2` = 1, `3` = 1, `4` = 0, `5` = 0),
-    LS43_12 = recode(LS43_12, `-1` = NA_real_,
-                     `1` = 2, `2` = 1, `3` = 1, `4` = 0, `5` = 0))
+data_janina_3 <- data_janina_5 %>%
+  # Zusammenfassung der 5 Kategorien zu 3 Kategorien
+  # Items mit mittlerer Erwartung besitzen bereits 3 Kategorien
+  mutate(across(-c(LS41_04, LS42_06:LS42_08, LS43_04:LS43_07),
+                ~ recode(.x, `0` = 0, `1` = 0, `2` = 1, `3` = 1, `4` = 2)))
 
-data_janina_2 <- data_janina %>%
-  # Rekodierung mit Erwartung
-  mutate(
-    # LS41
-    LS41_01 = recode(LS41_01, `-1` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 0, `4` = 0, `5` = 1),
-    LS41_02 = recode(LS41_02, `-1` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 0, `4` = 0, `5` = 1),
-    LS41_03 = recode(LS41_03, `-1` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 0, `4` = 0, `5` = 1),
-    LS41_04 = recode(LS41_04, `-1` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 1, `4` = 0, `5` = 0),
-    LS41_05 = recode(LS41_05, `-1` = NA_real_,
-                     `1` = 1, `2` = 0, `3` = 0, `4` = 0, `5` = 0),
-    LS41_06 = recode(LS41_06, `-1` = NA_real_,
-                     `1` = 1, `2` = 0, `3` = 0, `4` = 0, `5` = 0),
-    LS41_07 = recode(LS41_07, `-1` = NA_real_,
-                     `1` = 1, `2` = 0, `3` = 0, `4` = 0, `5` = 0),
-    LS41_08 = recode(LS41_08, `-1` = NA_real_,
-                     `1` = 1, `2` = 0, `3` = 0, `4` = 0, `5` = 0),
-    
-    # LS42 
-    LS42_03 = recode(LS42_03, `-1` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 0, `4` = 0, `5` = 1),
-    LS42_04 = recode(LS42_04, `-1` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 0, `4` = 0, `5` = 1),
-    LS42_05 = recode(LS42_05, `-1` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 0, `4` = 0, `5` = 1),
-    LS42_06 = recode(LS42_06, `-1` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 1, `4` = 0, `5` = 0),
-    LS42_07 = recode(LS42_07, `-1` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 1, `4` = 0, `5` = 0),
-    LS42_08 = recode(LS42_08, `-1` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 1, `4` = 0, `5` = 0),
-    LS42_09 = recode(LS42_09, `-1` = NA_real_,
-                     `1` = 1, `2` = 0, `3` = 0, `4` = 0, `5` = 0),
-    LS42_10 = recode(LS42_10, `-1` = NA_real_,
-                     `1` = 1, `2` = 0, `3` = 0, `4` = 0, `5` = 0),
-    LS42_11 = recode(LS42_11, `-1` = NA_real_,
-                     `1` = 1, `2` = 0, `3` = 0, `4` = 0, `5` = 0),
-    LS42_12 = recode(LS42_12, `-1` = NA_real_,
-                     `1` = 1, `2` = 0, `3` = 0, `4` = 0, `5` = 0),
-    
-    # LS43 
-    LS43_01 = recode(LS43_01, `-1` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 0, `4` = 0, `5` = 1),
-    LS43_02 = recode(LS43_02, `-1` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 0, `4` = 0, `5` = 1),
-    LS43_03 = recode(LS43_03, `-1` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 0, `4` = 0, `5` = 1),
-    LS43_04 = recode(LS43_04, `-1` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 1, `4` = 0, `5` = 0),
-    LS43_05 = recode(LS43_05, `-1` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 1, `4` = 0, `5` = 0),
-    LS43_06 = recode(LS43_06, `-1` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 1, `4` = 0, `5` = 0),
-    LS43_07 = recode(LS43_07, `-1` = NA_real_,
-                     `1` = 0, `2` = 0, `3` = 1, `4` = 0, `5` = 0),
-    LS43_08 = recode(LS43_08, `-1` = NA_real_,
-                     `1` = 1, `2` = 0, `3` = 0, `4` = 0, `5` = 0),
-    LS43_09 = recode(LS43_09, `-1` = NA_real_,
-                     `1` = 1, `2` = 0, `3` = 0, `4` = 0, `5` = 0),
-    LS43_10 = recode(LS43_10, `-1` = NA_real_,
-                     `1` = 1, `2` = 0, `3` = 0, `4` = 0, `5` = 0),
-    LS43_11 = recode(LS43_11, `-1` = NA_real_,
-                     `1` = 1, `2` = 0, `3` = 0, `4` = 0, `5` = 0),
-    LS43_12 = recode(LS43_12, `-1` = NA_real_,
-                     `1` = 1, `2` = 0, `3` = 0, `4` = 0, `5` = 0))
+data_janina_2 <- data_janina_3 %>%
+  # Erwartete Antwort = 1, alle anderen Antworten = 0
+  mutate(across(everything(), ~ recode(.x, `0` = 0, `1` = 0, `2` = 1)))
 
 ## 4.3 Both Cases ----
+
+## Zusammenfügen von Items, die in beiden Fällen nach ähnlichen Regeln
+## konstruiert wurden und das gleiche Konstrukt messen sollen.
+
+data_both_5 <- bind_rows(
+  Janina = data_janina_5 %>%
+    transmute(
+      # Interpretation
+      Item_int_01 = LS41_01, Item_int_02 = LS41_02, Item_int_03 = LS41_03,
+      Item_int_04 = LS41_04, Item_int_05 = LS41_05, Item_int_06 = LS41_06,
+      Item_int_07 = LS41_07, Item_int_08 = LS41_08,
+      # Förderung
+      Item_foe_01 = LS43_01, Item_foe_02 = LS43_02, Item_foe_03 = LS43_03,
+      Item_foe_04 = LS43_04, Item_foe_05 = LS43_05, Item_foe_06 = LS43_06,
+      Item_foe_07 = LS43_07, Item_foe_08 = LS43_08, Item_foe_09 = LS43_09,
+      Item_foe_10 = LS43_10, Item_foe_11 = LS43_12,
+      # Weiteres Vorgehen 
+      Item_vor_01 = LS42_03, Item_vor_02 = LS42_04, Item_vor_03 = LS42_05,
+      Item_vor_04 = LS42_06, Item_vor_05 = LS42_07, Item_vor_06 = LS42_08,
+      Item_vor_07 = LS42_09, Item_vor_08 = LS42_10, Item_vor_09 = LS42_11,
+      Item_vor_10 = LS42_12),
+  
+  Derek = data_derek_5 %>%
+    transmute(
+      # Interpretation 
+      Item_int_01 = AV06_01, Item_int_02 = AV06_02, Item_int_03 = AV06_03,
+      Item_int_04 = AV06_04, Item_int_05 = AV06_05, Item_int_06 = AV06_06,
+      Item_int_07 = AV06_07, Item_int_08 = AV06_08,
+      # Förderung 
+      Item_foe_01 = AV07_01, Item_foe_02 = AV07_02, Item_foe_03 = AV07_03,
+      Item_foe_04 = AV07_08, Item_foe_05 = AV07_05, Item_foe_06 = AV07_06,
+      Item_foe_07 = AV07_07, Item_foe_08 = AV07_10, Item_foe_09 = AV07_11,
+      Item_foe_10 = AV07_12, Item_foe_11 = AV07_09,
+      
+      # Weiteres Vorgehen
+      Item_vor_01 = AV08_03, Item_vor_02 = AV08_04, Item_vor_03 = AV08_05,
+      Item_vor_04 = AV08_06, Item_vor_05 = AV08_07, Item_vor_06 = AV08_08,
+      Item_vor_07 = AV08_09, Item_vor_08 = AV08_10, Item_vor_09 = AV08_11,
+      Item_vor_10 = AV08_12),
+  .id = "Fall")
+
+data_both_3 <- data_both_5 %>%
+  # Items mit mittlerer Erwartung besitzen bereits 3 Kategorien
+  mutate(across(-c(Fall, Item_int_04, Item_foe_04:Item_foe_07,
+                   Item_vor_04:Item_vor_06),
+    ~ recode(.x, `0` = 0, `1` = 0, `2` = 1, `3` = 1, `4` = 2)))
+
+data_both_2 <- data_both_3 %>%
+  # Erwartete Antwort = 1, alle anderen Antworten = 0
+  mutate(across(-Fall, ~ recode(.x, `0` = 0, `1` = 0, `2` = 1)))
+
 
 # 5. Data Analysis 1: Graphical Model Test -------------------------------------
 
@@ -492,8 +180,10 @@ items_derek_m5 <- ifelse(names(data_derek_5C) %in%
 
 grm_derek_5 <- grm(data_derek_5C, m=items_derek_m5, split=GRM_Gruppen_Derek)
 plot(grm_derek_5, itemNames = F) # Kein Mode Effekt im GRM
+
+# Wald Test
 summary(pairwise.S(data_derek_5C, m=items_derek_m5, split=GRM_Gruppen_Derek))
-# S-Test: Alle Items unauffällig, kein modebezogenes DIF
+# Alle Items unauffällig, kein modebezogenes DIF
 
 ### 5.1.2 Three-Point-Model ----
 
@@ -511,8 +201,10 @@ data_derek_3C <- data_derek_3B %>% select(-AV07_09, -rowname)
 
 grm_derek_3 <- grm(data_derek_3C, m=3, split=GRM_Gruppen_Derek)
 plot(grm_derek_3, itemNames = F) # Kein Mode Effekt im GRM
+
+# Wald Test
 summary(pairwise.S(data_derek_3C, m=3, split=GRM_Gruppen_Derek))
-# S-Test: Alle Items unauffällig, kein modebezogenes DIF
+# Alle Items unauffällig, kein modebezogenes DIF
 
 ### 5.1.3 Rasch-Model ----
 
@@ -530,8 +222,365 @@ data_derek_2C <- data_derek_2B %>% select(-rowname)
 
 grm_derek_2 <- grm(data_derek_2C, m=2, split=GRM_Gruppen_Derek)
 plot(grm_derek_2, itemNames = F) # Kein Mode Effekt im GRM
+
+# Wald-Test
 summary(pairwise.S(data_derek_2C, m=2, split=GRM_Gruppen_Derek))
-# S-Test: Alle Items unauffällig, kein modebezogenes DIF
+# Alle Items unauffällig, kein modebezogenes DIF
+
+## 5.2: Case Janina ----
+
+GRM_Gruppen_Janina <- rownames(data_janina) %>% 
+  str_sub(start = -1, end = -1) %>%
+  factor(levels = c("A", "B"))
+
+### 5.2.1 Five-Point-Model ----
+
+# Check for item categories in each group and item
+
+data_janina_5B <- data_janina_5 %>% # Create group variable
+  rownames_to_column() %>% 
+  mutate(rowname = str_sub(string = rowname, start = -1, end = -1))
+
+ftab(data_janina_5B %>% filter(rowname == "A"))
+ftab(data_janina_5B %>% filter(rowname == "B"))
+
+# Some items do not have category 0 in one group, so they are deleted.
+data_janina_5C <- data_janina_5B %>%
+  select(-LS41_01, -LS41_02, -LS41_06, -LS41_08, -LS43_02, -LS43_03, -LS43_08,
+         -LS43_12, -LS42_03, -LS42_05, -rowname)
+
+# Definieren von Items mit einer mittleren Erwartung (nur 3 Kategorien)
+items_janina_m5 <- ifelse(names(data_janina_5C) %in% 
+                            c("LS41_04","LS42_06", "LS42_07", "LS42_08",
+                              "LS43_04", "LS43_05", "LS43_06", "LS43_07"),3,5)
+
+grm_janina_5 <- grm(data_janina_5C, m=items_janina_m5, split=GRM_Gruppen_Janina)
+plot(grm_janina_5, itemNames = F) # Kein Mode Effekt im GRM
+
+# Wald-Test und Holm-Korrektur
+wald_janina_5 <- summary(
+  pairwise.S(data_janina_5C, m=items_janina_m5, split=GRM_Gruppen_Janina))
+
+holm_janina_5 <- wald_janina_5 %>% 
+  as.data.frame() %>% rownames_to_column("Item") %>%
+  pivot_longer(cols = contains("p-value"), names_to = "Schwelle",
+               names_pattern = "(\\d+) p-value", values_to = "p") %>%
+  mutate(p_holm = p.adjust(p, method = "holm"))
+# Ein Item war auffällig, aber nach Holm Korrektur nicht mehr.
+
+### 5.2.2 Three-Point-Model ----
+
+# Check for item categories in each group and item
+
+data_janina_3B <- data_janina_3 %>% # Create group variable
+  rownames_to_column() %>% 
+  mutate(rowname = str_sub(string = rowname, start = -1, end = -1))
+
+ftab(data_janina_3B %>% filter(rowname == "A"))
+ftab(data_janina_3B %>% filter(rowname == "B"))
+
+# One item does not have category 0 in one group, so it is deleted.
+data_janina_3C <- data_janina_3B %>% select(-LS41_02, -rowname)
+
+grm_janina_3 <- grm(data_janina_3C, m=3, split=GRM_Gruppen_Janina)
+plot(grm_janina_3, itemNames = F) # Kein Mode Effekt im GRM
+
+# Wald-Test und Holm-Korrektur
+wald_janina_3 <- summary(
+  pairwise.S(data_janina_3C, m=3, split=GRM_Gruppen_Janina))
+wald_janina_3
+
+holm_janina_3 <- wald_janina_3 %>% 
+  as.data.frame() %>% rownames_to_column("Item") %>%
+  pivot_longer(cols = contains("p-value"), names_to = "Schwelle",
+               names_pattern = "(\\d+) p-value", values_to = "p") %>%
+  mutate(p_holm = p.adjust(p, method = "holm"))
+# Vier Items waren auffällig, aber nach Holm Korrektur nicht mehr.
+
+### 5.2.3 Rasch-Model ----
+
+# Check for item categories in each group and item
+
+data_janina_2B <- data_janina_2 %>% # Create group variable
+  rownames_to_column() %>% 
+  mutate(rowname = str_sub(string = rowname, start = -1, end = -1))
+
+ftab(data_janina_2B %>% filter(rowname == "A"))
+ftab(data_janina_2B %>% filter(rowname == "B"))
+
+# All items are okay!
+data_janina_2C <- data_janina_2B %>% select(-rowname)
+
+grm_janina_2 <- grm(data_janina_2C, m=2, split=GRM_Gruppen_Janina)
+plot(grm_janina_2, itemNames = F) # Kein Mode Effekt im GRM
+
+# Wald Test und Holm Korrektur
+wald_janina_2 <- summary(
+  pairwise.S(data_janina_2C, m=2, split=GRM_Gruppen_Janina))
+wald_janina_2
+
+holm_janina_2 <- wald_janina_2 %>% 
+  as.data.frame() %>% rownames_to_column("Item") %>%
+  pivot_longer(cols = contains("p-value"), names_to = "Schwelle",
+               names_pattern = "(\\d+) p-value", values_to = "p") %>%
+  mutate(p_holm = p.adjust(p, method = "holm"))
+# Ein Item war auffällig, aber nach Holm Korrektur nicht mehr.
+
+## 5.3 Both Cases ----
+
+GRM_Gruppen_both_Fall <- data_both_5$Fall %>% 
+  factor(levels = c("Derek", "Janina"))
+
+GRM_Gruppen_both_Mode <- rownames(data_both_5) %>% 
+  str_extract("[[:alpha:]](?=[^[:alpha:]]*$)") %>%
+  factor(levels = c("A", "B"))
+
+### 5.2.1 Five-Point-Model ----
+
+# Check for item categories in each group and item
+
+data_both_5B <- data_both_5 %>% # Create group variable
+  rownames_to_column() %>% 
+  mutate(rowname = str_extract(rowname, "[[:alpha:]](?=[^[:alpha:]]*$)"))
+
+ftab(data_both_5B %>% filter(rowname == "A"))
+ftab(data_both_5B %>% filter(rowname == "B"))
+ftab(data_both_5B %>% filter(Fall == "Derek"))
+ftab(data_both_5B %>% filter(Fall == "Janina"))
+
+# All items okay!
+
+data_both_5C <- data_both_5B %>% select(-rowname, -Fall)
+
+# Definieren von Items mit einer mittleren Erwartung (nur 3 Kategorien)
+items_both_m5 <- ifelse(
+  names(data_both_5C) %in%
+    c("Item_int_04", "Item_foe_04", "Item_foe_05", "Item_foe_06", "Item_foe_07",
+      "Item_vor_04", "Item_vor_05", "Item_vor_06"), 3, 5)
+
+grm_both_5_Mode <- grm(data_both_5C,m=items_both_m5,split=GRM_Gruppen_both_Mode)
+plot(grm_both_5_Mode, itemNames = T) 
+
+grm_both_5_Fall <- grm(data_both_5C,m=items_both_m5,split=GRM_Gruppen_both_Fall)
+plot(grm_both_5_Fall, itemNames = T)
+
+# In beiden GRMs sind gewisse Items auffällig, daher Test mit Wald Test:
+
+# Wald-Test und Holm-Korrektur
+wald_both_5_Mode <- summary(
+  pairwise.S(data_both_5C, m=items_both_m5, split=GRM_Gruppen_both_Mode))
+wald_both_5_Fall <- summary(
+  pairwise.S(data_both_5C, m=items_both_m5, split=GRM_Gruppen_both_Fall))
+
+wald_both_5_Mode
+wald_both_5_Fall
+
+holm_both_5_Mode <- wald_both_5_Mode %>% 
+  as.data.frame() %>% rownames_to_column("Item") %>%
+  pivot_longer(cols = contains("p-value"), names_to = "Schwelle",
+               names_pattern = "(\\d+) p-value", values_to = "p") %>%
+  mutate(p_holm = p.adjust(p, method = "holm"))
+
+holm_both_5_Fall <- wald_both_5_Fall %>% 
+  as.data.frame() %>% rownames_to_column("Item") %>%
+  pivot_longer(cols = contains("p-value"), names_to = "Schwelle",
+               names_pattern = "(\\d+) p-value", values_to = "p") %>%
+  mutate(p_holm = p.adjust(p, method = "holm"))
+
+# Nach Holm Korrektur sind keine Items in Fall auffällig.
+# Nach Holm Korrektur sind drei Items in Mode auffällig: 
+#                          Int_06, Int_08, Vor_07
+
+### 5.2.2 Three-Point-Model ----
+
+# Check for item categories in each group and item
+
+data_both_3B <- data_both_3 %>% # Create group variable
+  rownames_to_column() %>% 
+  mutate(rowname = str_extract(rowname, "[[:alpha:]](?=[^[:alpha:]]*$)"))
+
+ftab(data_both_3B %>% filter(rowname == "A"))
+ftab(data_both_3B %>% filter(rowname == "B"))
+ftab(data_both_3B %>% filter(Fall == "Derek"))
+ftab(data_both_3B %>% filter(Fall == "Janina"))
+
+# All items okay!
+
+data_both_3C <- data_both_3B %>% select(-rowname, -Fall)
+
+grm_both_3_Mode <- grm(data_both_3C, m=3, split=GRM_Gruppen_both_Mode)
+plot(grm_both_3_Mode, itemNames = F) 
+
+grm_both_3_Fall <- grm(data_both_3C, m=3, split=GRM_Gruppen_both_Fall)
+plot(grm_both_3_Fall, itemNames = F) 
+
+# Test mit Wald-Test:
+
+# Wald-Test und Holm-Korrektur
+wald_both_3_Mode <- summary(
+  pairwise.S(data_both_3C, m=3, split=GRM_Gruppen_both_Mode))
+wald_both_3_Fall <- summary(
+  pairwise.S(data_both_3C, m=3, split=GRM_Gruppen_both_Fall))
+
+wald_both_3_Mode
+wald_both_3_Fall
+
+holm_both_3_Mode <- wald_both_3_Mode %>% 
+  as.data.frame() %>% rownames_to_column("Item") %>%
+  pivot_longer(cols = contains("p-value"), names_to = "Schwelle",
+               names_pattern = "(\\d+) p-value", values_to = "p") %>%
+  mutate(p_holm = p.adjust(p, method = "holm"))
+
+holm_both_3_Fall <- wald_both_3_Fall %>% 
+  as.data.frame() %>% rownames_to_column("Item") %>%
+  pivot_longer(cols = contains("p-value"), names_to = "Schwelle",
+               names_pattern = "(\\d+) p-value", values_to = "p") %>%
+  mutate(p_holm = p.adjust(p, method = "holm"))
+
+# Nach Holm Korrektur sind zwei Items in Fall auffällig:
+#                          Int_02, Vor_08
+# Nach Holm Korrektur sind keine Items in Mode auffällig.
+
+### 5.2.3 Rasch-Model ----
+
+# Check for item categories in each group and item
+
+data_both_2B <- data_both_2 %>% # Create group variable
+  rownames_to_column() %>% 
+  mutate(rowname = str_extract(rowname, "[[:alpha:]](?=[^[:alpha:]]*$)"))
+
+ftab(data_both_2B %>% filter(rowname == "A"))
+ftab(data_both_2B %>% filter(rowname == "B"))
+ftab(data_both_2B %>% filter(Fall == "Derek"))
+ftab(data_both_2B %>% filter(Fall == "Janina"))
+
+# All items okay!
+
+data_both_2C <- data_both_2B %>% select(-rowname, -Fall)
+
+grm_both_2_Mode <- grm(data_both_2C, m=2, split=GRM_Gruppen_both_Mode)
+plot(grm_both_2_Mode, itemNames = F) 
+
+grm_both_2_Fall <- grm(data_both_2C, m=2, split=GRM_Gruppen_both_Fall)
+plot(grm_both_2_Fall, itemNames = F) 
+
+# Manche Items sind auffällig. Daher Test mit Wald-Test:
+
+# Wald-Test und Holm-Korrektur
+wald_both_2_Mode <- summary(
+  pairwise.S(data_both_2C, m=2, split=GRM_Gruppen_both_Mode))
+wald_both_2_Fall <- summary(
+  pairwise.S(data_both_2C, m=2, split=GRM_Gruppen_both_Fall))
+
+wald_both_2_Mode
+wald_both_2_Fall
+
+holm_both_2_Mode <- wald_both_2_Mode %>% 
+  as.data.frame() %>% rownames_to_column("Item") %>%
+  pivot_longer(cols = contains("p-value"), names_to = "Schwelle",
+               names_pattern = "(\\d+) p-value", values_to = "p") %>%
+  mutate(p_holm = p.adjust(p, method = "holm"))
+
+holm_both_2_Fall <- wald_both_2_Fall %>% 
+  as.data.frame() %>% rownames_to_column("Item") %>%
+  pivot_longer(cols = contains("p-value"), names_to = "Schwelle",
+               names_pattern = "(\\d+) p-value", values_to = "p") %>%
+  mutate(p_holm = p.adjust(p, method = "holm"))
+
+# Nach Holm Korrektur sind zwei Items in Fall auffällig:
+#                          Int_02, Vor_08
+# Nach Holm Korrektur sind keine Items in Mode auffällig.
+
+# 6. Data Analysis 2: IRT Modeling ---------------------------------------------
+
+# Remove non-needed objects for better overview
+rm(data_both_2, data_both_2B, data_both_3, data_both_3B, data_both_5, 
+   data_both_5B, data_derek, data_derek_1B, data_derek_2, data_derek_2B,
+   data_derek_3, data_derek_3B, data_derek_5, data_derek_5B, data_janina,
+   data_janina_2, data_janina_2B, data_janina_3, data_janina_3B, 
+   data_janina_5, data_janina_5B, data_raw_A, data_raw_B, grm_both_2_Fall,
+   grm_both_2_Mode, grm_both_3_Fall, grm_both_3_Mode, grm_both_5_Fall, 
+   grm_both_5_Mode, grm_derek_2, grm_derek_3, grm_derek_5, grm_janina_2,
+   grm_janina_3, grm_janina_5, holm_both_5_Mode, holm_both_5_Fall, 
+   holm_both_3_Mode, holm_both_3_Fall, holm_both_2_Mode, holm_both_2_Fall,
+   holm_janina_5, holm_janina_3, holm_janina_2, wald_janina_5, wald_janina_3,
+   wald_janina_2, wald_both_5_Mode, wald_both_5_Fall, wald_both_3_Mode, 
+   wald_both_3_Fall, wald_both_2_Mode, wald_both_2_Fall)
+
+## Ziel: Ersten Überblick über die Daten und einen allgemeinen IRT-Fit bekommen
+## damit man in Study 2 den Item-Pool verbessern kann.
+
+## 6.1 Case Derek ----
+
+### 6.1.1 Item parameters ----
+pair_derek_A <- pair(daten = data_derek_5C, m = 5) # 5-point-likert
+pair_derek_B <- pair(daten = data_derek_3C, m = 3) # 3-point-likert
+pair_derek_C <- pair(daten = data_derek_2C, m = 2) # binary
+
+summary(pair_derek_A) # 8 Items auffällig bei Schwelle 3
+summary(pair_derek_B) # Sigma passen
+summary(pair_derek_C) # Sigma passen
+
+plot(pair_derek_A) # Schwellen passen bei diversen Items nicht (v.a. Schwelle 3)
+plot(pair_derek_B) # Schwellen passen
+plot(pair_derek_C) # Sigma breit verteilt
+
+### 6.1.2 Person parameter ----
+pers_derek_A <- pers(pair_derek_A)
+pers_derek_B <- pers(pair_derek_B)
+pers_derek_C <- pers(pair_derek_C)
+
+plot(pers_derek_A) # Logits auffällig
+plot(pers_derek_B)
+plot(pers_derek_C)
+
+### 6.1.3 Itemfit ----
+### problem_infit  = INFIT < 0.75 | INFIT > 1.33,
+### problem_outfit = OUTFIT < 0.75 | OUTFIT > 1.33
+fit_derek_A <- as.data.frame(summary(pairwise.item.fit(pers_derek_A))) # Passt
+fit_derek_B <- as.data.frame(summary(pairwise.item.fit(pers_derek_B))) # Passt
+fit_derek_C <- as.data.frame(summary(pairwise.item.fit(pers_derek_C)))
+# AV07_12: zu niedriger Outfit, AV06_05: zu hoher Outfit
+
+### 6.1.4 Punktbiserale Korrelation ----
+pt_derek_A <- as.data.frame(ptbis(pers_derek_A))
+pt_derek_B <- as.data.frame(ptbis(pers_derek_B))
+pt_derek_C <- as.data.frame(ptbis(pers_derek_C))
+
+### 6.1.5 Reliabilität ----
+summary(pairwise.SepRel(pers_derek_A))
+summary(pairwise.SepRel(pers_derek_B)) 
+summary(pairwise.SepRel(pers_derek_C)) 
+
+### 6.1.6 Andersen-Test Median Split ----
+andersentest.pers(pers_derek_A, split = "median") 
+andersentest.pers(pers_derek_B, split = "median")
+andersentest.pers(pers_derek_C, split = "median") 
+
+
+
+
+## 6.2 Case Janina ----
+
+## 6.3 Both Cases ----
+
+
+
+
+# 7. Person-Item-Maps ----------------------------------------------------------
+
+## 7.1 Case Derek
+
+## 7.2 Case Janina
+
+## 7.3 Both Cases
+
+
+
+
+
+
+
 
 
 
