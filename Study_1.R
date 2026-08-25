@@ -170,16 +170,16 @@ ftab(data_derek_5B %>% filter(rowname == "B"))
 
 # Some items do not have category 0 in one group, so they are deleted.
 data_derek_5C <- data_derek_5B %>%
-  select(-AV06_03, -AV06_08, -AV07_01, -AV07_02, -AV07_09, -AV07_10, -AV08_03,
-         -AV08_12, -rowname)
+  select(-AV06_03, -AV06_05, -AV06_06, -AV06_08, -AV07_01, -AV07_02, -AV07_09, 
+         -AV07_10, -AV08_03, -AV08_12, -rowname)
 
 # Definieren von Items mit einer mittleren Erwartung (nur 3 Kategorien)
 items_derek_m5 <- ifelse(names(data_derek_5C) %in% 
-                           c("AV06_05", "AV06_06", "AV07_05", "AV07_06", "AV07_07", 
-                             "AV08_06", "AV08_07", "AV08_08"), 3, 5)
+                           c("AV06_04", "AV07_05", "AV07_06", "AV07_07", 
+                             "AV07_08", "AV08_06", "AV08_07", "AV08_08"), 3, 5)
 
 grm_derek_5 <- grm(data_derek_5C, m=items_derek_m5, split=GRM_Gruppen_Derek)
-plot(grm_derek_5, itemNames = F) # Kein Mode Effekt im GRM
+plot(grm_derek_5, itemNames = F) 
 
 # Wald Test
 summary(pairwise.S(data_derek_5C, m=items_derek_m5, split=GRM_Gruppen_Derek))
@@ -246,13 +246,13 @@ ftab(data_janina_5B %>% filter(rowname == "B"))
 
 # Some items do not have category 0 in one group, so they are deleted.
 data_janina_5C <- data_janina_5B %>%
-  select(-LS41_01, -LS41_02, -LS41_06, -LS41_08, -LS43_02, -LS43_03, -LS43_08,
+  select(-LS41_01, -LS41_02, -LS41_06, -LS41_08, -LS43_02, -LS43_03, -LS43_08, 
          -LS43_12, -LS42_03, -LS42_05, -rowname)
 
 # Definieren von Items mit einer mittleren Erwartung (nur 3 Kategorien)
-items_janina_m5 <- ifelse(names(data_janina_5C) %in% 
-                            c("LS41_04","LS42_06", "LS42_07", "LS42_08",
-                              "LS43_04", "LS43_05", "LS43_06", "LS43_07"),3,5)
+items_janina_m5 <- ifelse(names(data_janina_5C) %in%
+                            c("LS41_04", "LS42_06", "LS42_07", "LS42_08",
+                              "LS43_04", "LS43_05", "LS43_06", "LS43_07"), 3, 5)
 
 grm_janina_5 <- grm(data_janina_5C, m=items_janina_m5, split=GRM_Gruppen_Janina)
 plot(grm_janina_5, itemNames = F) # Kein Mode Effekt im GRM
@@ -266,7 +266,7 @@ holm_janina_5 <- wald_janina_5 %>%
   pivot_longer(cols = contains("p-value"), names_to = "Schwelle",
                names_pattern = "(\\d+) p-value", values_to = "p") %>%
   mutate(p_holm = p.adjust(p, method = "holm"))
-# Ein Item war auffällig, aber nach Holm Korrektur nicht mehr.
+# Ein Item ist nach Holm-Korrektur auffällig: LS41_03
 
 ### 5.2.2 Three-Point-Model ----
 
@@ -324,7 +324,7 @@ holm_janina_2 <- wald_janina_2 %>%
   pivot_longer(cols = contains("p-value"), names_to = "Schwelle",
                names_pattern = "(\\d+) p-value", values_to = "p") %>%
   mutate(p_holm = p.adjust(p, method = "holm"))
-# Ein Item war auffällig, aber nach Holm Korrektur nicht mehr.
+# Nach Holm-Korrektur ist kein Item mehr auffällig.
 
 ## 5.3 Both Cases ----
 
@@ -388,8 +388,7 @@ holm_both_5_Fall <- wald_both_5_Fall %>%
   mutate(p_holm = p.adjust(p, method = "holm"))
 
 # Nach Holm Korrektur sind keine Items in Fall auffällig.
-# Nach Holm Korrektur sind drei Items in Mode auffällig: 
-#                          Int_06, Int_08, Vor_07
+# Nach Holm Korrektur ist ein Item in Mode auffällig: Item_int_06 
 
 ### 5.2.2 Three-Point-Model ----
 
@@ -437,8 +436,7 @@ holm_both_3_Fall <- wald_both_3_Fall %>%
                names_pattern = "(\\d+) p-value", values_to = "p") %>%
   mutate(p_holm = p.adjust(p, method = "holm"))
 
-# Nach Holm Korrektur sind zwei Items in Fall auffällig:
-#                          Int_02, Vor_08
+# Nach Holm Korrektur ist ein Item in Fall auffällig: Item_int_02
 # Nach Holm Korrektur sind keine Items in Mode auffällig.
 
 ### 5.2.3 Rasch-Model ----
@@ -495,7 +493,7 @@ holm_both_2_Fall <- wald_both_2_Fall %>%
 
 # Remove non-needed objects for better overview
 rm(data_both_2, data_both_2B, data_both_3, data_both_3B, data_both_5, 
-   data_both_5B, data_derek, data_derek_1B, data_derek_2, data_derek_2B,
+   data_both_5B, data_derek, data_derek_2, data_derek_2B,
    data_derek_3, data_derek_3B, data_derek_5, data_derek_5B, data_janina,
    data_janina_2, data_janina_2B, data_janina_3, data_janina_3B, 
    data_janina_5, data_janina_5B, data_raw_A, data_raw_B, grm_both_2_Fall,
@@ -513,11 +511,11 @@ rm(data_both_2, data_both_2B, data_both_3, data_both_3B, data_both_5,
 ## 6.1 Case Derek ----
 
 ### 6.1.1 Item parameters ----
-pair_derek_A <- pair(daten = data_derek_5C, m = 5) # 5-point-likert
+pair_derek_A <- pair(daten = data_derek_5C, m = items_derek_m5) # 5-point-likert
 pair_derek_B <- pair(daten = data_derek_3C, m = 3) # 3-point-likert
 pair_derek_C <- pair(daten = data_derek_2C, m = 2) # binary
 
-summary(pair_derek_A) # 8 Items auffällig bei Schwelle 3
+summary(pair_derek_A) # Viele Items bei Schwelle 3 auffällig
 summary(pair_derek_B) # Sigma passen
 summary(pair_derek_C) # Sigma passen
 
@@ -537,35 +535,111 @@ plot(pers_derek_C)
 ### 6.1.3 Itemfit ----
 ### problem_infit  = INFIT < 0.75 | INFIT > 1.33,
 ### problem_outfit = OUTFIT < 0.75 | OUTFIT > 1.33
-fit_derek_A <- as.data.frame(summary(pairwise.item.fit(pers_derek_A))) # Passt
+fit_derek_A <- as.data.frame(summary(pairwise.item.fit(pers_derek_A)))
+# AV06_07: zu hoher Outfit
 fit_derek_B <- as.data.frame(summary(pairwise.item.fit(pers_derek_B))) # Passt
 fit_derek_C <- as.data.frame(summary(pairwise.item.fit(pers_derek_C)))
-# AV07_12: zu niedriger Outfit, AV06_05: zu hoher Outfit
 
-### 6.1.4 Punktbiserale Korrelation ----
-pt_derek_A <- as.data.frame(ptbis(pers_derek_A))
-pt_derek_B <- as.data.frame(ptbis(pers_derek_B))
-pt_derek_C <- as.data.frame(ptbis(pers_derek_C))
+### 6.1.4 Reliabilität ----
+summary(pairwise.SepRel(pers_derek_A)) # Messfehler
+summary(pairwise.SepRel(pers_derek_B)) # .51
+summary(pairwise.SepRel(pers_derek_C)) # .70
 
-### 6.1.5 Reliabilität ----
-summary(pairwise.SepRel(pers_derek_A))
-summary(pairwise.SepRel(pers_derek_B)) 
-summary(pairwise.SepRel(pers_derek_C)) 
-
-### 6.1.6 Andersen-Test Median Split ----
-andersentest.pers(pers_derek_A, split = "median") 
+### 6.1.5 Andersen-Test Median Split ----
+andersentest.pers(pers_derek_A, split = "median") # ***
 andersentest.pers(pers_derek_B, split = "median")
-andersentest.pers(pers_derek_C, split = "median") 
-
-
-
+andersentest.pers(pers_derek_C, split = "median") # *** 
 
 ## 6.2 Case Janina ----
 
+### 6.2.1 Item parameters ----
+pair_janina_A <- pair(daten = data_janina_5C, m = items_janina_m5) # 5-point-likert
+pair_janina_B <- pair(daten = data_janina_3C %>%
+                        select(-LS43_12), m = 3) # 3-point-likert
+pair_janina_C <- pair(daten = data_janina_2C, m = 2) # binary
+
+summary(pair_janina_A) # Viele Items bei Schwelle 3 auffällig
+summary(pair_janina_B) # Sigma passen
+summary(pair_janina_C) # Sigma passen
+
+plot(pair_janina_A) # Schwellen passen bei diversen Items nicht (v.a. Schwelle 3)
+plot(pair_janina_B) # Schwellen passen, nur bei LS43_12 nicht --> raus
+plot(pair_janina_C) # Sigma breit verteilt
+
+### 6.2.2 Person parameter ----
+pers_janina_A <- pers(pair_janina_A)
+pers_janina_B <- pers(pair_janina_B)
+pers_janina_C <- pers(pair_janina_C)
+
+plot(pers_janina_A) # Logits auffällig
+plot(pers_janina_B)
+plot(pers_janina_C)
+
+### 6.2.3 Itemfit ----
+### problem_infit  = INFIT < 0.75 | INFIT > 1.33,
+### problem_outfit = OUTFIT < 0.75 | OUTFIT > 1.33
+fit_janina_A <- as.data.frame(summary(pairwise.item.fit(pers_janina_A)))
+# Diverse Items zu hoher Outfit und zu hoher Infit
+fit_janina_B <- as.data.frame(summary(pairwise.item.fit(pers_janina_B))) 
+fit_janina_C <- as.data.frame(summary(pairwise.item.fit(pers_janina_C)))
+# Diverse Items zu niedriger und hoher Infit und Outfit
+
+### 6.2.4 Reliabilität ----
+summary(pairwise.SepRel(pers_janina_A)) # Messfehler
+summary(pairwise.SepRel(pers_janina_B)) # .65
+summary(pairwise.SepRel(pers_janina_C)) # .74
+
+### 6.2.5 Andersen-Test Median Split ----
+andersentest.pers(pers_janina_A, split = "median") # ***
+andersentest.pers(pers_janina_B, split = "median")
+andersentest.pers(pers_janina_C, split = "median") # *** 
+
 ## 6.3 Both Cases ----
 
+### 6.2.1 Item parameters ----
+pair_both_A <- pair(daten = data_both_5C, m = items_both_m5) # 5-point-likert
+pair_both_B <- pair(daten = data_both_3C %>% 
+                      select(-Item_foe_11), m = 3) # 3-point-likert
+pair_both_C <- pair(daten = data_both_2C %>% 
+                      select(-Item_foe_11), m = 2) # binary
 
+summary(pair_both_A) # Viele Items bei Schwelle 3 auffällig
+summary(pair_both_B) # Sigma passen
+summary(pair_both_C) # Sigma passen
 
+plot(pair_both_A) # Schwellen passen bei diversen Items nicht (v.a. Schwelle 3)
+plot(pair_both_B) # Schwellen passen, nur bei Item_foe_11 --> raus
+plot(pair_both_C) # Sigma breit verteilt
+
+### 6.2.2 Person parameter ----
+pers_both_A <- pers(pair_both_A)
+pers_both_B <- pers(pair_both_B)
+pers_both_C <- pers(pair_both_C)
+
+plot(pers_both_A) # Logits auffällig
+plot(pers_both_B)
+plot(pers_both_C)
+
+### 6.2.3 Itemfit ----
+### problem_infit  = INFIT < 0.75 | INFIT > 1.33,
+### problem_outfit = OUTFIT < 0.75 | OUTFIT > 1.33
+fit_both_A <- as.data.frame(summary(pairwise.item.fit(pers_both_A)))
+# Item_foe_11 zu niedriger Outfit
+fit_both_B <- as.data.frame(summary(pairwise.item.fit(pers_both_B))) 
+# Passt
+fit_both_C <- as.data.frame(summary(pairwise.item.fit(pers_both_C)))
+# Item_foe_11 zu niedriger Outfit --> Raus
+# Manche Items zu hohen Outfit, aber Infit passt
+
+### 6.2.4 Reliabilität ----
+summary(pairwise.SepRel(pers_both_A)) # Messfehler
+summary(pairwise.SepRel(pers_both_B)) # .59
+summary(pairwise.SepRel(pers_both_C)) # .69
+
+### 6.2.5 Andersen-Test Median Split ----
+andersentest.pers(pers_both_A, split = "median") 
+andersentest.pers(pers_both_B, split = "median") # ***
+andersentest.pers(pers_both_C, split = "median") # *** 
 
 # 7. Person-Item-Maps ----------------------------------------------------------
 
@@ -574,13 +648,3 @@ andersentest.pers(pers_derek_C, split = "median")
 ## 7.2 Case Janina
 
 ## 7.3 Both Cases
-
-
-
-
-
-
-
-
-
-
