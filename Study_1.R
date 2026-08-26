@@ -1,8 +1,8 @@
 ## Code for: Study 1
 
 # 1. Packages ------------------------------------------------------------------
-lapply(c("tidyverse", "psych", "pairwise", "patchwork"), 
-       library, character.only=T)
+lapply(c("tidyverse", "psych", "pairwise", "patchwork", "rcartocolor",
+         "shadowtext"), library, character.only=T)
 
 # 2. Data ----------------------------------------------------------------------
 
@@ -657,8 +657,59 @@ write.csv(data_janina_5C, "Data/data_janina_5C.csv")
 
 # 8. Threshold-Maps ------------------------------------------------------------
 
-## 8.1 Case Derek
+## 8.1 PCM with Five Categories
 
-## 8.2 Case Janina
+a <- data.frame(pair_both_A$threshold) %>% 
+  rownames_to_column("item_ID") %>%
+  pivot_longer(cols=c(X1, X2, X3, X4), names_to="threshold", values_to="IP") %>%
+  mutate(scale = case_when(str_starts(item_ID, "Item_int") ~ "interpretation",
+                           str_starts(item_ID, "Item_foe") ~ "planning",
+                           str_starts(item_ID, "Item_vor") ~ "action")) %>%
+  mutate(scale = factor(scale, 
+                        levels = c("interpretation", "planning", "action"))) %>%
+  mutate(item_nr = match(item_ID, unique(item_ID))) %>%
+  mutate(threshold = str_sub(threshold, start = 2)) %>%
+  na.omit()
 
-## 8.3 Both Cases
+plot <- ggplot() +
+  geom_line(data=a, aes(x = IP, y = item_nr, group=item_nr)) +
+  geom_point(data=a, aes(x = IP, y = item_nr), 
+             shape = 21, size = 4.5, fill = "white", color="white") +
+  geom_text(data=a, aes(x = IP, item_nr, label = threshold), size = 3) +
+  scale_y_continuous(labels = NULL, breaks = NULL, 
+                     expand = expansion(mult = c(0.03, 0.03))) +
+  labs(y = "items", x = "item parameter") +
+  scale_fill_carto_d(palette = "Safe") +
+  theme_bw()
+plot
+
+ggsave("figure0.png", plot, width = 17, height=12, units=c("cm"))
+
+## 8.2 PCM with Three Categories
+
+a <- data.frame(pair_both_B$threshold) %>% 
+  rownames_to_column("item_ID") %>%
+  pivot_longer(cols = c(X1, X2), names_to = "threshold", values_to = "IP") %>%
+  mutate(scale = case_when(str_starts(item_ID, "Item_int") ~ "interpretation",
+                           str_starts(item_ID, "Item_foe") ~ "planning",
+                           str_starts(item_ID, "Item_vor") ~ "action")) %>%
+  mutate(scale = factor(scale, 
+                        levels = c("interpretation", "planning", "action"))) %>%
+  mutate(item_nr = match(item_ID, unique(item_ID))) %>%
+  mutate(threshold = str_sub(threshold, start = 2))
+
+plot <- ggplot() +
+  geom_line(data=a, aes(x = IP, y = item_nr, group=item_nr)) +
+  geom_point(data=a, aes(x = IP, y = item_nr), 
+             shape = 21, size = 4.5, fill = "white", color="white") +
+  geom_text(data=a, aes(x = IP, item_nr, label = threshold), size = 3) +
+  scale_y_continuous(labels = NULL, breaks = NULL, 
+                     expand = expansion(mult = c(0.03, 0.03))) +
+  labs(y = "items", x = "item parameter") +
+  scale_fill_carto_d(palette = "Safe") +
+  theme_bw()
+  
+plot
+
+ggsave("figure1.png", plot, width = 17, height=12, units=c("cm"))
+
