@@ -321,11 +321,12 @@ Case_Gruppen <- bind_rows(
   data_janina_3 %>% mutate(Case = "Janina")) %>% 
   pull(Case) %>% factor(levels = c("Derek", "Janina"))
 
-data_both <- bind_rows(data_derek_3_new, data_janina_3) %>% select(-Vor10)
+data_both_3 <- bind_rows(data_derek_3_new, data_janina_3) %>% select(-Vor10)
+data_both_2 <- bind_rows(data_derek_2_new, data_janina_2) %>% select(-Vor10)
 
-### 7.2 Modeling and Testing ----
+### 7.2 PCM Modeling and Testing ----
 
-pair_both <- pair(daten = data_both, m = 3)
+pair_both <- pair(daten = data_both_3, m = 3)
 pers_both <- pers(pair_both)
 summary(pair_both) 
 plot(pair_both) 
@@ -337,7 +338,7 @@ andersentest.pers(pers_both, split = "median") # n.s.
 
 # Es gibt einen Gruppen-DIF.
 
-S_both <- summary(pairwise.S(daten = data_both, m = 3, split = Case_Gruppen))
+S_both <- summary(pairwise.S(daten = data_both_3, m = 3, split = Case_Gruppen))
 # Auffällig: 20 Items
 
 S_both_holm <- S_both %>% as.data.frame() %>%
@@ -357,6 +358,41 @@ summary(pairwise.SepRel(pers_both)) # .48
 ### problem_outfit = OUTFIT < 0.75 | OUTFIT > 1.33
 fit_both <- as.data.frame(summary(pairwise.item.fit(pers_both))) 
 # Infit und Outfit passen
+
+## 7.3 Rasch Modeling and Testing ----
+
+pair_both <- pair(daten = data_both_2, m = 2)
+pers_both <- pers(pair_both)
+summary(pair_both) 
+plot(pair_both) 
+
+### 7.2.1 Model-Fit ----
+andersentest.pers(pers_both, split = Case_Gruppen) # ***
+andersentest.pers(pers_both, split = "random") # n.s.
+andersentest.pers(pers_both, split = "median") # ***
+
+# Es gibt einen Gruppen-DIF.
+
+S_both <- summary(pairwise.S(daten = data_both_2, m = 2, split = Case_Gruppen))
+# Auffällig: 20 Items
+
+S_both_holm <- S_both %>% as.data.frame() %>%
+  rownames_to_column(var = "Item") %>%
+  select(Item, `1 p-value`) %>%
+  pivot_longer(cols = ends_with("p-value"), names_to = "Schwelle", 
+               values_to = "p") %>%
+  mutate(p_holm = p.adjust(p, method = "holm"))
+
+## Nach Holm-Korrektur sind noch 12 Items auffällig.
+
+### 7.2.2 Reliabilität ----
+summary(pairwise.SepRel(pers_both)) # .59
+
+### 7.2.3 Itemfit ----
+### problem_infit  = INFIT < 0.75 | INFIT > 1.33,
+### problem_outfit = OUTFIT < 0.75 | OUTFIT > 1.33
+fit_both <- as.data.frame(summary(pairwise.item.fit(pers_both))) 
+# Outfit bei einem Item zu hoch, Infit passt.
 
 # 8. Person-Item-Map -----------------------------------------------------------
 
@@ -522,6 +558,5 @@ f2 <- plot1+plot2+plot_layout(widths = c(1, 2)) &
   theme(plot.margin = margin(2, 2, 2, 0), legend.position = "bottom") 
 f2
 
-ggsave("figure4.png", f2, width = 17, height=10, units=c("cm"))
-
+ggsave("figure5.png", f2, width = 17, height=10, units=c("cm"))
 
