@@ -1,8 +1,8 @@
 ## Code for: Study 1
 
 # 1. Packages ------------------------------------------------------------------
-lapply(c("tidyverse", "psych", "pairwise", "patchwork", "rcartocolor",
-         "shadowtext"), library, character.only=T)
+lapply(c("tidyverse", "psych", "pairwise", "patchwork", "rcartocolor"), 
+       library, character.only=T)
 
 # 2. Data ----------------------------------------------------------------------
 
@@ -29,7 +29,7 @@ head(data_raw_B)
 
 data_raw <- bind_rows(data_raw_A, data_raw_B)
 
-## 4.1 Case Derek ----  
+## 4.1 Case Derek (Avatar) ----  
 
 data_derek <- data_raw %>% 
   select(SERIAL, QUESTNNR, starts_with("AV")) %>%
@@ -63,7 +63,7 @@ data_derek_2 <- data_derek_3 %>%
   # Erwartete Antwort = 1, alle anderen Antworten = 0
   mutate(across(everything(), ~ recode(.x, `0` = 0, `1` = 0, `2` = 1)))
 
-## 4.2 Case Janina ----  
+## 4.2 Case Janina (Lernspiel) ----  
 
 data_janina <- data_raw %>% 
   select(SERIAL, QUESTNNR, starts_with("LS"), -LS43_11) %>%
@@ -153,6 +153,7 @@ data_both_2 <- data_both_3 %>%
 
 ## 5.1: Case Derek ----
 
+# Gruppen für Reihenfolgeeffekt
 GRM_Gruppen_Derek <- rownames(data_derek) %>% 
   str_sub(start = -1, end = -1) %>%
   factor(levels = c("A", "B"))
@@ -182,8 +183,16 @@ grm_derek_5 <- grm(data_derek_5C, m=items_derek_m5, split=GRM_Gruppen_Derek)
 plot(grm_derek_5, itemNames = F) 
 
 # Wald Test
-summary(pairwise.S(data_derek_5C, m=items_derek_m5, split=GRM_Gruppen_Derek))
-# Alle Items unauffällig, kein modebezogenes DIF
+wald_derek <- 
+  summary(pairwise.S(data_derek_5C, m=items_derek_m5, split=GRM_Gruppen_Derek))
+S_both_holm <- wald_derek %>% as.data.frame() %>%
+  rownames_to_column(var = "Item") %>%
+  select(Item, `1 p-value`, `2 p-value`) %>%
+  pivot_longer(cols = ends_with("p-value"), names_to = "Schwelle", 
+               values_to = "p") %>%
+  mutate(p_holm = p.adjust(p, method = "holm"))
+
+# Alle Items unauffällig, kein Diff wegen Reihenfolgeeffekt
 
 ### 5.1.2 Three-Point-Model ----
 
@@ -200,11 +209,19 @@ ftab(data_derek_3B %>% filter(rowname == "B"))
 data_derek_3C <- data_derek_3B %>% select(-AV07_09, -rowname)
 
 grm_derek_3 <- grm(data_derek_3C, m=3, split=GRM_Gruppen_Derek)
-plot(grm_derek_3, itemNames = F) # Kein Mode Effekt im GRM
+plot(grm_derek_3, itemNames = F) 
 
 # Wald Test
-summary(pairwise.S(data_derek_3C, m=3, split=GRM_Gruppen_Derek))
-# Alle Items unauffällig, kein modebezogenes DIF
+wald_derek <- 
+  summary(pairwise.S(data_derek_3C, m=3, split=GRM_Gruppen_Derek))
+S_both_holm <- wald_derek %>% as.data.frame() %>%
+  rownames_to_column(var = "Item") %>%
+  select(Item, `1 p-value`, `2 p-value`) %>%
+  pivot_longer(cols = ends_with("p-value"), names_to = "Schwelle", 
+               values_to = "p") %>%
+  mutate(p_holm = p.adjust(p, method = "holm"))
+
+# Alle Items unauffällig, kein Diff wegen Reihenfolgeeffekt
 
 ### 5.1.3 Rasch-Model ----
 
@@ -221,11 +238,11 @@ ftab(data_derek_2B %>% filter(rowname == "B"))
 data_derek_2C <- data_derek_2B %>% select(-rowname)
 
 grm_derek_2 <- grm(data_derek_2C, m=2, split=GRM_Gruppen_Derek)
-plot(grm_derek_2, itemNames = F) # Kein Mode Effekt im GRM
+plot(grm_derek_2, itemNames = F) 
 
 # Wald-Test
 summary(pairwise.S(data_derek_2C, m=2, split=GRM_Gruppen_Derek))
-# Alle Items unauffällig, kein modebezogenes DIF
+# Alle Items unauffällig, kein Diff wegen Reihenfolgeeffekt
 
 ## 5.2: Case Janina ----
 
@@ -255,7 +272,7 @@ items_janina_m5 <- ifelse(names(data_janina_5C) %in%
                               "LS43_04", "LS43_05", "LS43_06", "LS43_07"), 3, 5)
 
 grm_janina_5 <- grm(data_janina_5C, m=items_janina_m5, split=GRM_Gruppen_Janina)
-plot(grm_janina_5, itemNames = F) # Kein Mode Effekt im GRM
+plot(grm_janina_5, itemNames = F) 
 
 # Wald-Test und Holm-Korrektur
 wald_janina_5 <- summary(
@@ -266,7 +283,7 @@ holm_janina_5 <- wald_janina_5 %>%
   pivot_longer(cols = contains("p-value"), names_to = "Schwelle",
                names_pattern = "(\\d+) p-value", values_to = "p") %>%
   mutate(p_holm = p.adjust(p, method = "holm"))
-# Ein Item ist nach Holm-Korrektur auffällig: LS41_03
+# Ein Item ist nach Holm-Korrektur auffällig für Reihenfolgeeffekt: LS41_03
 
 ### 5.2.2 Three-Point-Model ----
 
@@ -283,7 +300,7 @@ ftab(data_janina_3B %>% filter(rowname == "B"))
 data_janina_3C <- data_janina_3B %>% select(-LS41_02, -rowname)
 
 grm_janina_3 <- grm(data_janina_3C, m=3, split=GRM_Gruppen_Janina)
-plot(grm_janina_3, itemNames = F) # Kein Mode Effekt im GRM
+plot(grm_janina_3, itemNames = F) 
 
 # Wald-Test und Holm-Korrektur
 wald_janina_3 <- summary(
@@ -296,6 +313,7 @@ holm_janina_3 <- wald_janina_3 %>%
                names_pattern = "(\\d+) p-value", values_to = "p") %>%
   mutate(p_holm = p.adjust(p, method = "holm"))
 # Vier Items waren auffällig, aber nach Holm Korrektur nicht mehr.
+# Kein Diff wegen Reihenfolgeeffekt
 
 ### 5.2.3 Rasch-Model ----
 
@@ -325,13 +343,14 @@ holm_janina_2 <- wald_janina_2 %>%
                names_pattern = "(\\d+) p-value", values_to = "p") %>%
   mutate(p_holm = p.adjust(p, method = "holm"))
 # Nach Holm-Korrektur ist kein Item mehr auffällig.
+# Kein Diff wegen Reihenfolgeeffekt
 
 ## 5.3 Both Cases ----
 
 GRM_Gruppen_both_Fall <- data_both_5$Fall %>% 
   factor(levels = c("Derek", "Janina"))
 
-GRM_Gruppen_both_Mode <- rownames(data_both_5) %>% 
+GRM_Gruppen_both_Order <- rownames(data_both_5) %>% 
   str_extract("[[:alpha:]](?=[^[:alpha:]]*$)") %>%
   factor(levels = c("A", "B"))
 
@@ -358,8 +377,9 @@ items_both_m5 <- ifelse(
     c("Item_int_04", "Item_foe_04", "Item_foe_05", "Item_foe_06", "Item_foe_07",
       "Item_vor_04", "Item_vor_05", "Item_vor_06"), 3, 5)
 
-grm_both_5_Mode <- grm(data_both_5C,m=items_both_m5,split=GRM_Gruppen_both_Mode)
-plot(grm_both_5_Mode, itemNames = T) 
+grm_both_5_Order <- grm(data_both_5C,m=items_both_m5,
+                       split=GRM_Gruppen_both_Order)
+plot(grm_both_5_Order, itemNames = T) 
 
 grm_both_5_Fall <- grm(data_both_5C,m=items_both_m5,split=GRM_Gruppen_both_Fall)
 plot(grm_both_5_Fall, itemNames = T)
@@ -367,15 +387,15 @@ plot(grm_both_5_Fall, itemNames = T)
 # In beiden GRMs sind gewisse Items auffällig, daher Test mit Wald Test:
 
 # Wald-Test und Holm-Korrektur
-wald_both_5_Mode <- summary(
-  pairwise.S(data_both_5C, m=items_both_m5, split=GRM_Gruppen_both_Mode))
+wald_both_5_Order <- summary(
+  pairwise.S(data_both_5C, m=items_both_m5, split=GRM_Gruppen_both_Order))
 wald_both_5_Fall <- summary(
   pairwise.S(data_both_5C, m=items_both_m5, split=GRM_Gruppen_both_Fall))
 
-wald_both_5_Mode
+wald_both_5_Order
 wald_both_5_Fall
 
-holm_both_5_Mode <- wald_both_5_Mode %>% 
+holm_both_5_Order <- wald_both_5_Order %>% 
   as.data.frame() %>% rownames_to_column("Item") %>%
   pivot_longer(cols = contains("p-value"), names_to = "Schwelle",
                names_pattern = "(\\d+) p-value", values_to = "p") %>%
@@ -387,8 +407,8 @@ holm_both_5_Fall <- wald_both_5_Fall %>%
                names_pattern = "(\\d+) p-value", values_to = "p") %>%
   mutate(p_holm = p.adjust(p, method = "holm"))
 
-# Nach Holm Korrektur sind keine Items in Fall auffällig.
-# Nach Holm Korrektur ist ein Item in Mode auffällig: Item_int_06 
+# Nach Holm Korrektur sind keine Items in Fall/Mode auffällig.
+# Nach Holm Korrektur sind zwei Item in Reihenfolge auffällig: int_06 und int_08 
 
 ### 5.2.2 Three-Point-Model ----
 
@@ -407,8 +427,8 @@ ftab(data_both_3B %>% filter(Fall == "Janina"))
 
 data_both_3C <- data_both_3B %>% select(-rowname, -Fall)
 
-grm_both_3_Mode <- grm(data_both_3C, m=3, split=GRM_Gruppen_both_Mode)
-plot(grm_both_3_Mode, itemNames = F) 
+grm_both_3_Order <- grm(data_both_3C, m=3, split=GRM_Gruppen_both_Order)
+plot(grm_both_3_Order, itemNames = F) 
 
 grm_both_3_Fall <- grm(data_both_3C, m=3, split=GRM_Gruppen_both_Fall)
 plot(grm_both_3_Fall, itemNames = F) 
@@ -416,15 +436,15 @@ plot(grm_both_3_Fall, itemNames = F)
 # Test mit Wald-Test:
 
 # Wald-Test und Holm-Korrektur
-wald_both_3_Mode <- summary(
-  pairwise.S(data_both_3C, m=3, split=GRM_Gruppen_both_Mode))
+wald_both_3_Order <- summary(
+  pairwise.S(data_both_3C, m=3, split=GRM_Gruppen_both_Order))
 wald_both_3_Fall <- summary(
   pairwise.S(data_both_3C, m=3, split=GRM_Gruppen_both_Fall))
 
-wald_both_3_Mode
+wald_both_3_Order
 wald_both_3_Fall
 
-holm_both_3_Mode <- wald_both_3_Mode %>% 
+holm_both_3_Order <- wald_both_3_Order %>% 
   as.data.frame() %>% rownames_to_column("Item") %>%
   pivot_longer(cols = contains("p-value"), names_to = "Schwelle",
                names_pattern = "(\\d+) p-value", values_to = "p") %>%
@@ -436,8 +456,8 @@ holm_both_3_Fall <- wald_both_3_Fall %>%
                names_pattern = "(\\d+) p-value", values_to = "p") %>%
   mutate(p_holm = p.adjust(p, method = "holm"))
 
-# Nach Holm Korrektur ist ein Item in Fall auffällig: Item_int_02
-# Nach Holm Korrektur sind keine Items in Mode auffällig.
+# Nach Holm Korrektur ist ein Item in Fall/Mode auffällig: Item_int_02
+# Nach Holm Korrektur sind keine Items durch Reihenfolgeeffekt auffällig.
 
 ### 5.2.3 Rasch-Model ----
 
@@ -456,8 +476,8 @@ ftab(data_both_2B %>% filter(Fall == "Janina"))
 
 data_both_2C <- data_both_2B %>% select(-rowname, -Fall)
 
-grm_both_2_Mode <- grm(data_both_2C, m=2, split=GRM_Gruppen_both_Mode)
-plot(grm_both_2_Mode, itemNames = F) 
+grm_both_2_Order <- grm(data_both_2C, m=2, split=GRM_Gruppen_both_Order)
+plot(grm_both_2_Order, itemNames = F) 
 
 grm_both_2_Fall <- grm(data_both_2C, m=2, split=GRM_Gruppen_both_Fall)
 plot(grm_both_2_Fall, itemNames = F) 
@@ -465,15 +485,15 @@ plot(grm_both_2_Fall, itemNames = F)
 # Manche Items sind auffällig. Daher Test mit Wald-Test:
 
 # Wald-Test und Holm-Korrektur
-wald_both_2_Mode <- summary(
-  pairwise.S(data_both_2C, m=2, split=GRM_Gruppen_both_Mode))
+wald_both_2_Order <- summary(
+  pairwise.S(data_both_2C, m=2, split=GRM_Gruppen_both_Order))
 wald_both_2_Fall <- summary(
   pairwise.S(data_both_2C, m=2, split=GRM_Gruppen_both_Fall))
 
-wald_both_2_Mode
+wald_both_2_Order
 wald_both_2_Fall
 
-holm_both_2_Mode <- wald_both_2_Mode %>% 
+holm_both_2_Order <- wald_both_2_Order %>% 
   as.data.frame() %>% rownames_to_column("Item") %>%
   pivot_longer(cols = contains("p-value"), names_to = "Schwelle",
                names_pattern = "(\\d+) p-value", values_to = "p") %>%
@@ -485,25 +505,11 @@ holm_both_2_Fall <- wald_both_2_Fall %>%
                names_pattern = "(\\d+) p-value", values_to = "p") %>%
   mutate(p_holm = p.adjust(p, method = "holm"))
 
-# Nach Holm Korrektur sind zwei Items in Fall auffällig:
+# Nach Holm Korrektur sind zwei Items in Fall/Mode auffällig:
 #                          Int_02, Vor_08
-# Nach Holm Korrektur sind keine Items in Mode auffällig.
+# Nach Holm Korrektur sind keine Items im Reihenfolgeeffekt auffällig.
 
 # 6. Data Analysis 2: IRT Modeling ---------------------------------------------
-
-# Remove non-needed objects for better overview
-rm(data_both_2, data_both_2B, data_both_3, data_both_3B, data_both_5, 
-   data_both_5B, data_derek, data_derek_2, data_derek_2B,
-   data_derek_3, data_derek_3B, data_derek_5, data_derek_5B, data_janina,
-   data_janina_2, data_janina_2B, data_janina_3, data_janina_3B, 
-   data_janina_5, data_janina_5B, data_raw_A, data_raw_B, grm_both_2_Fall,
-   grm_both_2_Mode, grm_both_3_Fall, grm_both_3_Mode, grm_both_5_Fall, 
-   grm_both_5_Mode, grm_derek_2, grm_derek_3, grm_derek_5, grm_janina_2,
-   grm_janina_3, grm_janina_5, holm_both_5_Mode, holm_both_5_Fall, 
-   holm_both_3_Mode, holm_both_3_Fall, holm_both_2_Mode, holm_both_2_Fall,
-   holm_janina_5, holm_janina_3, holm_janina_2, wald_janina_5, wald_janina_3,
-   wald_janina_2, wald_both_5_Mode, wald_both_5_Fall, wald_both_3_Mode, 
-   wald_both_3_Fall, wald_both_2_Mode, wald_both_2_Fall)
 
 ## Ziel: Ersten Überblick über die Daten und einen allgemeinen IRT-Fit bekommen
 ## damit man in Study 2 den Item-Pool verbessern kann.
