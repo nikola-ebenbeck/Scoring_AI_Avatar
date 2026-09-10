@@ -10,14 +10,12 @@ data_raw_B <- read.csv("Data/Study_2/data_Avatar-UA-LMU_2026-01-08.csv")
 items_matching <- read.csv("Itemzuordnung_Study2.csv")
 
 # 3. Data Check ----------------------------------------------------------------
-
 str(data_raw_A)
 head(data_raw_A)
 str(data_raw_B)
 head(data_raw_B)
 
 # 4. Data Cleaning -------------------------------------------------------------
-
 items_matching_2 <- items_matching %>% na.omit() %>%
   mutate(Skala = case_when(Skala == "Interpretation" ~ "Int",
                            Skala == "Förderung" ~ "Foe",
@@ -157,11 +155,6 @@ andersentest.pers(pers_janina_C, split = "median")
 
 ## Entfernung von Items führt zu mehr Items mit höherem Outfit und keiner
 ## Verbesserung im Globalen Modelfit. Es werden daher alle Items beibehalten.
-# Die dreistufige Codierung sollte als primäres Scoring verwendet werden. 
-# Ihre Schwellen sind geordnet, die mittlere Kategorie liefert zusätzliche 
-# inhaltlich relevante Information und die Reliabilität unterscheidet sich nur 
-# geringfügig von der binären Codierung. Das binäre Scoring kann ergänzend als 
-# Sensitivitätsanalyse berichtet werden.
 
 ### 5.2.2 Derek ----
 
@@ -310,7 +303,6 @@ coef(mirt_derek_1D_C, simplify = TRUE)$cov
 
 cov2cor(coef(mirt_derek_3D_B, simplify = TRUE)$cov)
 cov2cor(coef(mirt_derek_3D_C, simplify = TRUE)$cov)
-
 
 # 7. Data Analysis 3: Measurement Invariance of Cases ----
 
