@@ -191,6 +191,31 @@ fit_derek_C <- as.data.frame(summary(pairwise.item.fit(pers_derek_C)))
 andersentest.pers(pers_derek_B, split = "median") # n.s.
 andersentest.pers(pers_derek_C, split = "median") # n.s.
 
+## 5.3 Diff of item difficulties between cases ----
+
+### 5.3.1 PCM ----
+
+diff_items_PCM_Derek <- as.data.frame(pair_derek_B$threshold) %>% 
+  rename("Derek_1"="1", "Derek_2"="2") %>% rownames_to_column()
+
+diff_items_PCM_Janina <- as.data.frame(pair_janina_B$threshold) %>% 
+  rename("Janina_1"="1", "Janina_2"="2") %>% rownames_to_column()
+
+diff_items_PCM <- full_join(diff_items_PCM_Derek, diff_items_PCM_Janina) |>
+  mutate(Diff_Threshold_1 = round(abs(Derek_1 - Janina_1), 2),
+         Diff_Threshold_2 = round(abs(Derek_2 - Janina_2), 2))
+
+### 5.3.2 RM ----
+
+diff_items_RM_Derek <- as.data.frame(pair_derek_C$threshold) %>% 
+  rename("Derek"="1") %>% rownames_to_column()
+
+diff_items_RM_Janina <- as.data.frame(pair_janina_C$threshold) %>% 
+  rename("Janina"="1") %>% rownames_to_column()
+
+diff_items_RM <- full_join(diff_items_RM_Derek, diff_items_RM_Janina) |>
+  mutate(Diff_Threshold = round(abs(Derek - Janina), 2))
+
 # 6. Data Analysis 2: Dimensionality Comparison ----
 
 ## 6.1 Janina ----
